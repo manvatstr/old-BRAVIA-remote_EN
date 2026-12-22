@@ -1,4 +1,91 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sony Remote</string>
+
+    <!-- Top bar / tabs -->
+    <string name="default_tv_name">Sony TV</string>
+    <string name="cd_settings">Connection and history</string>
+    <string name="tab_remote">Remote</string>
+    <string name="tab_numbers">Numbers</string>
+
+    <!-- Status line -->
+    <string name="status_tap_gear">Tap the gear to connect</string>
+    <string name="status_set_ip">Set the TV\'s IP in the gear menu</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_connected_named">Connected · %1$s</string>
+    <string name="status_refused_403">TV refused (403): check the PSK key in the gear menu.</string>
+    <string name="status_send_failed">Couldn\'t send (%1$s). Check the connection in the gear menu.</string>
+    <string name="status_searching">Looking for the TV on the network…</string>
+    <string name="status_choose_tv">Choose the TV from the list</string>
+    <string name="status_tv_not_found">TV not found</string>
+    <string name="status_turning_on">Turning the TV on…</string>
+    <string name="status_standby_need_mac">TV in standby: enter the TV\'s MAC in the gear menu to turn it on when opening.</string>
+    <string name="status_tv_found">TV found: %1$s</string>
+
+    <!-- Discovery messages -->
+    <string name="discover_none">No Sony TV responded. Check that the TV is on and on the same Wi-Fi, and type the IP manually if needed.</string>
+    <string name="discover_no_wifi">The phone isn\'t connected to a Wi-Fi network.</string>
+
+    <!-- Update check -->
+    <string name="update_failed">Couldn\'t check right now. Open the GitHub page to check.</string>
+    <string name="update_open_github">Open on GitHub</string>
+    <string name="update_available">Version %1$s available.</string>
+    <string name="update_download">Download new version</string>
+    <string name="update_latest">You\'re on the latest version (%1$s).</string>
+
+    <!-- Settings sheet -->
+    <string name="title_connection">Connection</string>
+    <string name="version_label">Version %1$s</string>
+    <string name="checking">Checking…</string>
+    <string name="check_update">Check for update</string>
+    <string name="searching">Searching…</string>
+    <string name="find_tv">Find TV on network</string>
+    <string name="field_ip">TV IP</string>
+    <string name="field_psk">PSK key</string>
+    <string name="field_mac">TV MAC (to power on)</string>
+    <string name="field_mac_help">E.g. AA:BB:CC:DD:EE:FF. Use the MAC of the interface the TV uses on the network (Network &gt; Status, on the TV).</string>
+    <string name="how_to_send">How to send commands</string>
+    <string name="no_ir">This phone has no infrared emitter, so the app sends over Wi-Fi.</string>
+    <string name="tv_setup_hint">On the TV: Settings &gt; Network &gt; IP Control, with \"Normal and Pre-Shared Key\" authentication and the same key as above.</string>
+    <string name="recent_commands">Recent commands</string>
+    <string name="log_empty">Press a key to see the TV\'s response.</string>
+    <string name="log_ok">OK · %1$s</string>
+    <string name="log_failed">Failed · %1$s</string>
+
+    <!-- Transport modes -->
+    <string name="mode_auto">Auto</string>
+    <string name="mode_ir">Infrared</string>
+    <string name="mode_wifi">Wi-Fi</string>
+
+    <!-- Key labels / descriptions -->
+    <string name="key_input">Input</string>
+    <string name="key_power">Power on/off</string>
+    <string name="key_options">Options</string>
+    <string name="key_back">Back</string>
+    <string name="key_exit">Exit</string>
+    <string name="key_jump">Jump</string>
+    <string name="key_info">Info</string>
+    <string name="key_up">Up</string>
+    <string name="key_down">Down</string>
+    <string name="key_left">Left</string>
+    <string name="key_right">Right</string>
+    <string name="key_confirm">Confirm</string>
+    <string name="key_mute">Mute</string>
+    <string name="key_vol_down">Volume down</string>
+    <string name="key_vol_up">Volume up</string>
+    <string name="key_ch_down">Channel down</string>
+    <string name="key_ch_up">Channel up</string>
+
+    <!-- Colour keys -->
+    <string name="color_red">Red</string>
+    <string name="color_green">Green</string>
+    <string name="color_yellow">Yellow</string>
+    <string name="color_blue">Blue</string>
+
+    <!-- Media keys -->
+    <string name="media_rewind">Rewind</string>
+    <string name="media_play">Play</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_stop">Stop</string>
+    <string name="media_forward">Fast forward</string>
 </resources>

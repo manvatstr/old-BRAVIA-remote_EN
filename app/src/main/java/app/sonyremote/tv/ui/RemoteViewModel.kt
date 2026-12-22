@@ -1,8 +1,10 @@
 package app.sonyremote.tv.ui
 
 import android.app.Application
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import app.sonyremote.tv.R
 import app.sonyremote.tv.Route
 import app.sonyremote.tv.SettingsStore
 import app.sonyremote.tv.SonyIrRemote
@@ -25,7 +27,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
-/** Outcome of "Verificar atualização": a message and, optionally, a link to open. */
+/** Outcome of an update check: a message and, optionally, a link to open. */
 data class UpdateUi(val message: String, val linkLabel: String? = null, val linkUrl: String? = null)
 
 enum class Tone { IDLE, OK, WARN, ERROR }
@@ -34,7 +36,7 @@ data class LogEntry(val time: String, val key: String, val ok: Boolean, val deta
 
 data class UiState(
     val settings: TvSettings = TvSettings(),
-    val status: String = "Toque na engrenagem para conectar",
+    val status: String = "",
     val tone: Tone = Tone.IDLE,
     val discovering: Boolean = false,
     val devices: List<TvDevice> = emptyList(),
@@ -63,8 +65,15 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
         application.packageManager.getPackageInfo(application.packageName, 0).versionName
     }.getOrNull().orEmpty()
 
+    private fun str(@StringRes id: Int, vararg args: Any?): String =
+        getApplication<Application>().getString(id, *args)
+
     private val _state = MutableStateFlow(
-        UiState(irAvailable = remote.irAvailable, version = installedVersion),
+        UiState(
+            status = str(R.string.status_tap_gear),
+            irAvailable = remote.irAvailable,
+            version = installedVersion,
+        ),
     )
     val state: StateFlow<UiState> = _state.asStateFlow()
 
@@ -85,7 +94,7 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
         if (remote.routeFor(key, settings.mode) == Route.WIFI && settings.ip.isBlank()) {
             _state.update {
                 it.copy(
-                    status = "Defina o IP da TV na engrenagem",
+                    status = str(R.string.status_set_ip),
                     tone = Tone.WARN,
                     showSettings = true,
                 )
@@ -100,12 +109,17 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
                 val (status, tone) = when {
                     result.ok -> {
                         val name = current.settings.name
-                        (if (name.isBlank()) "Conectado" else "Conectado · $name") to Tone.OK
+                        val text = if (name.isBlank()) {
+                            str(R.string.status_connected)
+                        } else {
+                            str(R.string.status_connected_named, name)
+                        }
+                        text to Tone.OK
                     }
                     result.detail.endsWith("403") ->
-                        "TV recusou (403): confira a chave PSK na engrenagem." to Tone.ERROR
+                        str(R.string.status_refused_403) to Tone.ERROR
                     else ->
-                        "Não foi possível enviar (${result.detail}). Confira a conexão na engrenagem." to Tone.ERROR
+                        str(R.string.status_send_failed, result.detail) to Tone.ERROR
                 }
                 current.copy(
                     log = (listOf(entry) + current.log).take(LOG_LIMIT),
@@ -124,7 +138,7 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
                     discovering = true,
                     devices = emptyList(),
                     discoverMessage = null,
-                    status = "Procurando a TV na rede...",
+                    status = str(R.string.status_searching),
                     tone = Tone.WARN,
                 )
             }
@@ -135,20 +149,20 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
                 result.devices.size > 1 -> _state.update {
                     it.copy(
                         devices = result.devices,
-                        status = "Escolha a TV na lista",
+                        status = str(R.string.status_choose_tv),
                         tone = Tone.WARN,
                         showSettings = true,
                     )
                 }
                 else -> _state.update {
                     it.copy(
-                        status = "TV não encontrada",
+                        status = str(R.string.status_tv_not_found),
                         tone = Tone.ERROR,
                         showSettings = true,
                         discoverMessage = if (result.onWifi) {
-                            "Nenhuma TV Sony respondeu. Confira se a TV está ligada, no mesmo Wi-Fi, e digite o IP manualmente se precisar."
+                            str(R.string.discover_none)
                         } else {
-                            "O celular não está conectado a uma rede Wi-Fi."
+                            str(R.string.discover_no_wifi)
                         },
                     )
                 }
@@ -167,10 +181,10 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
             val result = remote.wakeIfStandby(settings) ?: return@launch
             _state.update {
                 if (result.ok) {
-                    it.copy(status = "Ligando a TV...", tone = Tone.WARN)
+                    it.copy(status = str(R.string.status_turning_on), tone = Tone.WARN)
                 } else {
                     it.copy(
-                        status = "TV em standby: informe o MAC da TV na engrenagem para ligar ao abrir.",
+                        status = str(R.string.status_standby_need_mac),
                         tone = Tone.WARN,
                     )
                 }
@@ -188,7 +202,7 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
             it.copy(
                 devices = emptyList(),
                 discoverMessage = null,
-                status = "TV encontrada: ${device.name}",
+                status = str(R.string.status_tv_found, device.name),
                 tone = Tone.OK,
             )
         }
@@ -221,16 +235,16 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
             val info = updates.check(installedVersion)
             val result = when {
                 info == null -> UpdateUi(
-                    "Não foi possível verificar agora. Abra a página no GitHub para conferir.",
-                    "Abrir no GitHub",
+                    str(R.string.update_failed),
+                    str(R.string.update_open_github),
                     UpdateChecker.RELEASES_URL,
                 )
                 info.isNewer -> UpdateUi(
-                    "Versão ${info.latestVersion} disponível.",
-                    "Baixar versão nova",
+                    str(R.string.update_available, info.latestVersion),
+                    str(R.string.update_download),
                     UpdateChecker.APK_URL,
                 )
-                else -> UpdateUi("Você está na versão mais recente (${info.latestVersion}).")
+                else -> UpdateUi(str(R.string.update_latest, info.latestVersion))
             }
             _state.update { it.copy(checkingUpdate = false, update = result) }
         }

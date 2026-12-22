@@ -75,6 +75,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -93,30 +94,19 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.sonyremote.tv.R
 import app.sonyremote.tv.SonyKey
 import app.sonyremote.tv.TransportMode
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-private val Brand = Color(0xFFD93C2F)
-private val Background = Color(0xFFF0F0F0)
-private val Accent = Color(0xFF1A56DB)
-private val PowerRed = Color(0xFFC0332A)
-private val Ring = Color(0xFFE2E2E2)
-private val Line = Color(0xFFCFCFCF)
-private val Ink = Color(0xFF212121)
-private val Muted = Color(0xFF5F6368)
-private val Good = Color(0xFF1B7F3B)
-private val Warning = Color(0xFF8A5A00)
-private val Bad = Color(0xFFB3261E)
-private val OkKey = Color(0xFF2B2F38)
-
 private const val REPEAT_DELAY_MS = 450L
 private const val REPEAT_INTERVAL_MS = 160L
 
 @Composable
 fun RemoteApp(viewModel: RemoteViewModel = viewModel()) {
+    val pal = LocalRemotePalette.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     val pagerState = rememberPagerState(pageCount = { 2 })
     val scope = rememberCoroutineScope()
@@ -125,10 +115,10 @@ fun RemoteApp(viewModel: RemoteViewModel = viewModel()) {
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.wakeIfStandby() }
 
     Scaffold(
-        containerColor = Background,
+        containerColor = pal.background,
         topBar = {
             RemoteTopBar(
-                title = state.settings.name.ifBlank { "Sony KDL-42W655A" },
+                title = state.settings.name.ifBlank { stringResource(R.string.default_tv_name) },
                 onSettings = viewModel::openSettings,
             )
         },
@@ -186,15 +176,16 @@ fun RemoteApp(viewModel: RemoteViewModel = viewModel()) {
 
 @Composable
 private fun RemoteTopBar(title: String, onSettings: () -> Unit) {
+    val pal = LocalRemotePalette.current
     TopAppBar(
         title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         actions = {
             IconButton(onClick = onSettings) {
-                Icon(Icons.Filled.Settings, contentDescription = "Conexão e histórico")
+                Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.cd_settings))
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Brand,
+            containerColor = pal.brand,
             titleContentColor = Color.White,
             actionIconContentColor = Color.White,
         ),
@@ -203,29 +194,31 @@ private fun RemoteTopBar(title: String, onSettings: () -> Unit) {
 
 @Composable
 private fun RemoteTabs(selected: Int, onSelect: (Int) -> Unit) {
-    NavigationBar(containerColor = Color.White) {
+    val pal = LocalRemotePalette.current
+    NavigationBar(containerColor = pal.surface) {
         NavigationBarItem(
             selected = selected == 0,
             onClick = { onSelect(0) },
             icon = { Icon(Icons.Filled.SettingsRemote, contentDescription = null) },
-            label = { Text("Controle") },
+            label = { Text(stringResource(R.string.tab_remote)) },
         )
         NavigationBarItem(
             selected = selected == 1,
             onClick = { onSelect(1) },
             icon = { Icon(Icons.Filled.Dialpad, contentDescription = null) },
-            label = { Text("Números") },
+            label = { Text(stringResource(R.string.tab_numbers)) },
         )
     }
 }
 
 @Composable
 private fun StatusLine(text: String, tone: Tone, modifier: Modifier = Modifier) {
+    val pal = LocalRemotePalette.current
     val color = when (tone) {
-        Tone.IDLE -> Muted
-        Tone.OK -> Good
-        Tone.WARN -> Warning
-        Tone.ERROR -> Bad
+        Tone.IDLE -> pal.muted
+        Tone.OK -> pal.good
+        Tone.WARN -> pal.warning
+        Tone.ERROR -> pal.bad
     }
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -238,7 +231,7 @@ private fun StatusLine(text: String, tone: Tone, modifier: Modifier = Modifier) 
                 .clip(CircleShape)
                 .background(color),
         )
-        Text(text, color = Muted, fontSize = 13.sp)
+        Text(text, color = pal.muted, fontSize = 13.sp)
     }
 }
 
@@ -246,33 +239,34 @@ private fun StatusLine(text: String, tone: Tone, modifier: Modifier = Modifier) 
 
 @Composable
 private fun RemotePage(onKey: (SonyKey) -> Unit) {
+    val pal = LocalRemotePalette.current
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             KeyButton(
                 onPress = { onKey(SonyKey.INPUT) },
                 modifier = Modifier.weight(1f),
-                label = "Entrada",
+                label = stringResource(R.string.key_input),
             )
             KeyButton(
                 onPress = { onKey(SonyKey.HOME) },
                 modifier = Modifier.weight(1f),
                 label = "Home",
-                container = Accent,
+                container = pal.accent,
                 content = Color.White,
             )
             KeyButton(
                 onPress = { onKey(SonyKey.SEN) },
                 modifier = Modifier.weight(1f),
                 label = "SEN",
-                container = Accent,
+                container = pal.accent,
                 content = Color.White,
             )
             KeyButton(
                 onPress = { onKey(SonyKey.POWER) },
                 modifier = Modifier.weight(1f),
                 icon = Icons.Filled.PowerSettingsNew,
-                description = "Ligar ou desligar",
-                container = PowerRed,
+                description = stringResource(R.string.key_power),
+                container = pal.powerRed,
                 content = Color.White,
             )
         }
@@ -281,10 +275,10 @@ private fun RemotePage(onKey: (SonyKey) -> Unit) {
         AudioRow(onKey)
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            KeyButton(onPress = { onKey(SonyKey.OPTIONS) }, modifier = Modifier.weight(1f), label = "Opções")
-            KeyButton(onPress = { onKey(SonyKey.BACK) }, modifier = Modifier.weight(1f), label = "Voltar")
-            KeyButton(onPress = { onKey(SonyKey.EXIT) }, modifier = Modifier.weight(1f), label = "Sair")
-            KeyButton(onPress = { onKey(SonyKey.JUMP) }, modifier = Modifier.weight(1f), label = "Jump")
+            KeyButton(onPress = { onKey(SonyKey.OPTIONS) }, modifier = Modifier.weight(1f), label = stringResource(R.string.key_options))
+            KeyButton(onPress = { onKey(SonyKey.BACK) }, modifier = Modifier.weight(1f), label = stringResource(R.string.key_back))
+            KeyButton(onPress = { onKey(SonyKey.EXIT) }, modifier = Modifier.weight(1f), label = stringResource(R.string.key_exit))
+            KeyButton(onPress = { onKey(SonyKey.JUMP) }, modifier = Modifier.weight(1f), label = stringResource(R.string.key_jump))
         }
     }
 }
@@ -304,32 +298,32 @@ private fun NumbersPage(onKey: (SonyKey) -> Unit) {
                 KeyButton(
                     onPress = { onKey(SonyKey.INFO) },
                     modifier = Modifier.weight(1f),
-                    label = "Info",
+                    label = stringResource(R.string.key_info),
                     height = 56.dp,
                 )
                 DigitKey(0, onKey, Modifier.weight(1f))
                 KeyButton(
                     onPress = { onKey(SonyKey.BACK) },
                     modifier = Modifier.weight(1f),
-                    label = "Voltar",
+                    label = stringResource(R.string.key_back),
                     height = 56.dp,
                 )
             }
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ColorKey(SonyKey.RED, "Vermelho", Color(0xFFC0332A), onKey, Modifier.weight(1f))
-            ColorKey(SonyKey.GREEN, "Verde", Color(0xFF1B7F3B), onKey, Modifier.weight(1f))
-            ColorKey(SonyKey.YELLOW, "Amarelo", Color(0xFFF2C200), onKey, Modifier.weight(1f))
-            ColorKey(SonyKey.BLUE, "Azul", Color(0xFF1A56DB), onKey, Modifier.weight(1f))
+            ColorKey(SonyKey.RED, stringResource(R.string.color_red), Color(0xFFC0332A), onKey, Modifier.weight(1f))
+            ColorKey(SonyKey.GREEN, stringResource(R.string.color_green), Color(0xFF1B7F3B), onKey, Modifier.weight(1f))
+            ColorKey(SonyKey.YELLOW, stringResource(R.string.color_yellow), Color(0xFFF2C200), onKey, Modifier.weight(1f))
+            ColorKey(SonyKey.BLUE, stringResource(R.string.color_blue), Color(0xFF1A56DB), onKey, Modifier.weight(1f))
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MediaKey(Icons.Filled.FastRewind, "Retroceder", SonyKey.REWIND, onKey, Modifier.weight(1f))
-            MediaKey(Icons.Filled.PlayArrow, "Reproduzir", SonyKey.PLAY, onKey, Modifier.weight(1f))
-            MediaKey(Icons.Filled.Pause, "Pausar", SonyKey.PAUSE, onKey, Modifier.weight(1f))
-            MediaKey(Icons.Filled.Stop, "Parar", SonyKey.STOP, onKey, Modifier.weight(1f))
-            MediaKey(Icons.Filled.FastForward, "Avançar", SonyKey.FORWARD, onKey, Modifier.weight(1f))
+            MediaKey(Icons.Filled.FastRewind, stringResource(R.string.media_rewind), SonyKey.REWIND, onKey, Modifier.weight(1f))
+            MediaKey(Icons.Filled.PlayArrow, stringResource(R.string.media_play), SonyKey.PLAY, onKey, Modifier.weight(1f))
+            MediaKey(Icons.Filled.Pause, stringResource(R.string.media_pause), SonyKey.PAUSE, onKey, Modifier.weight(1f))
+            MediaKey(Icons.Filled.Stop, stringResource(R.string.media_stop), SonyKey.STOP, onKey, Modifier.weight(1f))
+            MediaKey(Icons.Filled.FastForward, stringResource(R.string.media_forward), SonyKey.FORWARD, onKey, Modifier.weight(1f))
         }
 
         AudioRow(onKey)
@@ -370,36 +364,37 @@ private fun MediaKey(icon: ImageVector, description: String, key: SonyKey, onKey
 
 @Composable
 private fun DPad(onKey: (SonyKey) -> Unit) {
+    val pal = LocalRemotePalette.current
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Column(
             modifier = Modifier
                 .clip(CircleShape)
-                .background(Ring)
+                .background(pal.ring)
                 .padding(8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            ArrowKey(Icons.Filled.KeyboardArrowUp, "Cima", SonyKey.UP, onKey)
+            ArrowKey(Icons.Filled.KeyboardArrowUp, stringResource(R.string.key_up), SonyKey.UP, onKey)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ArrowKey(Icons.Filled.KeyboardArrowLeft, "Esquerda", SonyKey.LEFT, onKey)
+                ArrowKey(Icons.Filled.KeyboardArrowLeft, stringResource(R.string.key_left), SonyKey.LEFT, onKey)
                 KeyButton(
                     onPress = { onKey(SonyKey.CONFIRM) },
                     modifier = Modifier.width(64.dp),
                     label = "OK",
-                    description = "Confirmar",
-                    container = OkKey,
+                    description = stringResource(R.string.key_confirm),
+                    container = pal.okKey,
                     content = Color.White,
                     shape = CircleShape,
                     height = 64.dp,
                     fontSize = 16.sp,
                     outline = false,
                 )
-                ArrowKey(Icons.Filled.KeyboardArrowRight, "Direita", SonyKey.RIGHT, onKey)
+                ArrowKey(Icons.Filled.KeyboardArrowRight, stringResource(R.string.key_right), SonyKey.RIGHT, onKey)
             }
-            ArrowKey(Icons.Filled.KeyboardArrowDown, "Baixo", SonyKey.DOWN, onKey)
+            ArrowKey(Icons.Filled.KeyboardArrowDown, stringResource(R.string.key_down), SonyKey.DOWN, onKey)
         }
     }
 }
@@ -426,23 +421,41 @@ private fun AudioRow(onKey: (SonyKey) -> Unit) {
                 onPress = { onKey(SonyKey.MUTE) },
                 modifier = Modifier.fillMaxWidth(),
                 icon = Icons.Filled.VolumeOff,
-                description = "Mudo",
+                description = stringResource(R.string.key_mute),
             )
         }
-        RockerGroup("VOL", "volume", SonyKey.VOLUME_DOWN, SonyKey.VOLUME_UP, onKey, Modifier.weight(2f))
-        RockerGroup("CH", "canal", SonyKey.CHANNEL_DOWN, SonyKey.CHANNEL_UP, onKey, Modifier.weight(2f))
+        RockerGroup(
+            label = "VOL",
+            downDescription = stringResource(R.string.key_vol_down),
+            upDescription = stringResource(R.string.key_vol_up),
+            down = SonyKey.VOLUME_DOWN,
+            up = SonyKey.VOLUME_UP,
+            onKey = onKey,
+            modifier = Modifier.weight(2f),
+        )
+        RockerGroup(
+            label = "CH",
+            downDescription = stringResource(R.string.key_ch_down),
+            upDescription = stringResource(R.string.key_ch_up),
+            down = SonyKey.CHANNEL_DOWN,
+            up = SonyKey.CHANNEL_UP,
+            onKey = onKey,
+            modifier = Modifier.weight(2f),
+        )
     }
 }
 
 @Composable
 private fun RockerGroup(
     label: String,
-    name: String,
+    downDescription: String,
+    upDescription: String,
     down: SonyKey,
     up: SonyKey,
     onKey: (SonyKey) -> Unit,
     modifier: Modifier,
 ) {
+    val pal = LocalRemotePalette.current
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             text = label,
@@ -450,7 +463,7 @@ private fun RockerGroup(
                 .fillMaxWidth()
                 .height(16.dp),
             textAlign = TextAlign.Center,
-            color = Muted,
+            color = pal.muted,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
         )
@@ -459,14 +472,14 @@ private fun RockerGroup(
                 onPress = { onKey(down) },
                 modifier = Modifier.weight(1f),
                 icon = Icons.Filled.Remove,
-                description = "Diminuir $name",
+                description = downDescription,
                 repeat = true,
             )
             KeyButton(
                 onPress = { onKey(up) },
                 modifier = Modifier.weight(1f),
                 icon = Icons.Filled.Add,
-                description = "Aumentar $name",
+                description = upDescription,
                 repeat = true,
             )
         }
@@ -486,14 +499,15 @@ private fun KeyButton(
     label: String? = null,
     icon: ImageVector? = null,
     description: String? = label,
-    container: Color = Color.White,
-    content: Color = Ink,
+    container: Color = LocalRemotePalette.current.surface,
+    content: Color = LocalRemotePalette.current.ink,
     shape: Shape = RoundedCornerShape(24.dp),
     height: Dp = 48.dp,
     fontSize: TextUnit = 13.sp,
     repeat: Boolean = false,
     outline: Boolean = true,
 ) {
+    val pal = LocalRemotePalette.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
     val currentPress by rememberUpdatedState(onPress)
@@ -512,7 +526,7 @@ private fun KeyButton(
             .shadow(1.dp, shape)
             .clip(shape)
             .background(container)
-            .then(if (outline) Modifier.border(1.dp, Line, shape) else Modifier)
+            .then(if (outline) Modifier.border(1.dp, pal.line, shape) else Modifier)
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 if (description != null) contentDescription = description
@@ -567,10 +581,11 @@ private fun KeyButton(
 
 @Composable
 private fun SettingsSheet(state: UiState, viewModel: RemoteViewModel) {
+    val pal = LocalRemotePalette.current
     ModalBottomSheet(
         onDismissRequest = viewModel::closeSettings,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Color.White,
+        containerColor = pal.surface,
     ) {
         Column(
             modifier = Modifier
@@ -580,15 +595,15 @@ private fun SettingsSheet(state: UiState, viewModel: RemoteViewModel) {
                 .padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Conexão", style = MaterialTheme.typography.titleLarge, color = Ink)
+            Text(stringResource(R.string.title_connection), style = MaterialTheme.typography.titleLarge, color = pal.ink)
             if (state.version.isNotBlank()) {
-                Text("Versão ${state.version}", color = Muted, fontSize = 13.sp)
+                Text(stringResource(R.string.version_label, state.version), color = pal.muted, fontSize = 13.sp)
             }
             OutlinedButton(onClick = viewModel::checkUpdate, enabled = !state.checkingUpdate) {
-                Text(if (state.checkingUpdate) "Verificando..." else "Verificar atualização")
+                Text(if (state.checkingUpdate) stringResource(R.string.checking) else stringResource(R.string.check_update))
             }
             state.update?.let { update ->
-                Text(update.message, color = Ink, fontSize = 13.sp)
+                Text(update.message, color = pal.ink, fontSize = 13.sp)
                 if (update.linkLabel != null && update.linkUrl != null) {
                     val uriHandler = LocalUriHandler.current
                     Button(onClick = { uriHandler.openUri(update.linkUrl) }) { Text(update.linkLabel) }
@@ -596,9 +611,9 @@ private fun SettingsSheet(state: UiState, viewModel: RemoteViewModel) {
             }
 
             OutlinedButton(onClick = viewModel::discover, enabled = !state.discovering) {
-                Text(if (state.discovering) "Buscando..." else "Buscar TV na rede")
+                Text(if (state.discovering) stringResource(R.string.searching) else stringResource(R.string.find_tv))
             }
-            state.discoverMessage?.let { Text(it, color = Muted, fontSize = 13.sp) }
+            state.discoverMessage?.let { Text(it, color = pal.muted, fontSize = 13.sp) }
 
             state.devices.forEach { device ->
                 OutlinedButton(
@@ -608,7 +623,7 @@ private fun SettingsSheet(state: UiState, viewModel: RemoteViewModel) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Text(device.name, fontWeight = FontWeight.SemiBold)
                         if (device.model.isNotBlank()) {
-                            Text(device.model, color = Muted, fontSize = 12.sp)
+                            Text(device.model, color = pal.muted, fontSize = 12.sp)
                         }
                     }
                 }
@@ -618,7 +633,7 @@ private fun SettingsSheet(state: UiState, viewModel: RemoteViewModel) {
                 OutlinedTextField(
                     value = state.settings.ip,
                     onValueChange = viewModel::setIp,
-                    label = { Text("IP da TV") },
+                    label = { Text(stringResource(R.string.field_ip)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.weight(2f),
@@ -626,7 +641,7 @@ private fun SettingsSheet(state: UiState, viewModel: RemoteViewModel) {
                 OutlinedTextField(
                     value = state.settings.psk,
                     onValueChange = viewModel::setPsk,
-                    label = { Text("Chave PSK") },
+                    label = { Text(stringResource(R.string.field_psk)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
@@ -635,44 +650,44 @@ private fun SettingsSheet(state: UiState, viewModel: RemoteViewModel) {
             OutlinedTextField(
                 value = state.settings.mac,
                 onValueChange = viewModel::setMac,
-                label = { Text("MAC da TV (para ligar)") },
-                supportingText = { Text("Ex.: AA:BB:CC:DD:EE:FF. Use o MAC da interface que a TV usa na rede (Rede > Status, na TV).") },
+                label = { Text(stringResource(R.string.field_mac)) },
+                supportingText = { Text(stringResource(R.string.field_mac_help)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Text("Como enviar os comandos", fontWeight = FontWeight.SemiBold, color = Ink)
+            Text(stringResource(R.string.how_to_send), fontWeight = FontWeight.SemiBold, color = pal.ink)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TransportMode.entries.forEach { mode ->
                     FilterChip(
                         selected = state.settings.mode == mode,
                         onClick = { viewModel.setMode(mode) },
                         enabled = mode != TransportMode.IR || state.irAvailable,
-                        label = { Text(mode.label) },
+                        label = { Text(stringResource(mode.labelRes)) },
                     )
                 }
             }
             if (!state.irAvailable) {
                 Text(
-                    "Este celular não tem emissor infravermelho, então o app envia por Wi-Fi.",
-                    color = Muted,
+                    stringResource(R.string.no_ir),
+                    color = pal.muted,
                     fontSize = 13.sp,
                 )
             }
             Text(
-                "Na TV: Configurações > Rede > Controle IP, com autenticação \"Normal e Pre-Shared Key\" e a mesma chave acima.",
-                color = Muted,
+                stringResource(R.string.tv_setup_hint),
+                color = pal.muted,
                 fontSize = 13.sp,
             )
 
             Text(
-                "Últimos comandos",
+                stringResource(R.string.recent_commands),
                 style = MaterialTheme.typography.titleMedium,
-                color = Ink,
+                color = pal.ink,
                 modifier = Modifier.padding(top = 12.dp),
             )
             if (state.log.isEmpty()) {
-                Text("Aperte uma tecla para ver o retorno da TV.", color = Muted, fontSize = 13.sp)
+                Text(stringResource(R.string.log_empty), color = pal.muted, fontSize = 13.sp)
             } else {
                 state.log.forEach { entry -> LogRow(entry) }
             }
@@ -682,12 +697,17 @@ private fun SettingsSheet(state: UiState, viewModel: RemoteViewModel) {
 
 @Composable
 private fun LogRow(entry: LogEntry) {
+    val pal = LocalRemotePalette.current
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(entry.time, color = Muted, fontSize = 12.sp, modifier = Modifier.width(64.dp))
+        Text(entry.time, color = pal.muted, fontSize = 12.sp, modifier = Modifier.width(64.dp))
         Text(entry.key, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(96.dp))
         Text(
-            text = if (entry.ok) "OK · ${entry.detail}" else "Falhou · ${entry.detail}",
-            color = if (entry.ok) Good else Warning,
+            text = if (entry.ok) {
+                stringResource(R.string.log_ok, entry.detail)
+            } else {
+                stringResource(R.string.log_failed, entry.detail)
+            },
+            color = if (entry.ok) pal.good else pal.warning,
             fontSize = 12.sp,
         )
     }

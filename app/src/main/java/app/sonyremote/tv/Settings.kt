@@ -1,6 +1,7 @@
 package app.sonyremote.tv
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -10,10 +11,10 @@ import kotlinx.coroutines.flow.map
 private val Context.dataStore by preferencesDataStore(name = "sonyremote")
 
 /** How key presses reach the TV. */
-enum class TransportMode(val label: String) {
-    AUTO("Automático"),
-    IR("Infravermelho"),
-    WIFI("Wi-Fi"),
+enum class TransportMode(@StringRes val labelRes: Int) {
+    AUTO(R.string.mode_auto),
+    IR(R.string.mode_ir),
+    WIFI(R.string.mode_wifi),
 }
 
 data class TvSettings(

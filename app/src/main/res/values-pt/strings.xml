@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Top bar / tabs -->
+    <string name="default_tv_name">Sony TV</string>
+    <string name="cd_settings">Conexão e histórico</string>
+    <string name="tab_remote">Controle</string>
+    <string name="tab_numbers">Números</string>
+
+    <!-- Status line -->
+    <string name="status_tap_gear">Toque na engrenagem para conectar</string>
+    <string name="status_set_ip">Defina o IP da TV na engrenagem</string>
+    <string name="status_connected">Conectado</string>
+    <string name="status_connected_named">Conectado · %1$s</string>
+    <string name="status_refused_403">TV recusou (403): confira a chave PSK na engrenagem.</string>
+    <string name="status_send_failed">Não foi possível enviar (%1$s). Confira a conexão na engrenagem.</string>
+    <string name="status_searching">Procurando a TV na rede…</string>
+    <string name="status_choose_tv">Escolha a TV na lista</string>
+    <string name="status_tv_not_found">TV não encontrada</string>
+    <string name="status_turning_on">Ligando a TV…</string>
+    <string name="status_standby_need_mac">TV em standby: informe o MAC da TV na engrenagem para ligar ao abrir.</string>
+    <string name="status_tv_found">TV encontrada: %1$s</string>
+
+    <!-- Discovery messages -->
+    <string name="discover_none">Nenhuma TV Sony respondeu. Confira se a TV está ligada, no mesmo Wi-Fi, e digite o IP manualmente se precisar.</string>
+    <string name="discover_no_wifi">O celular não está conectado a uma rede Wi-Fi.</string>
+
+    <!-- Update check -->
+    <string name="update_failed">Não foi possível verificar agora. Abra a página no GitHub para conferir.</string>
+    <string name="update_open_github">Abrir no GitHub</string>
+    <string name="update_available">Versão %1$s disponível.</string>
+    <string name="update_download">Baixar versão nova</string>
+    <string name="update_latest">Você está na versão mais recente (%1$s).</string>
+
+    <!-- Settings sheet -->
+    <string name="title_connection">Conexão</string>
+    <string name="version_label">Versão %1$s</string>
+    <string name="checking">Verificando…</string>
+    <string name="check_update">Verificar atualização</string>
+    <string name="searching">Buscando…</string>
+    <string name="find_tv">Buscar TV na rede</string>
+    <string name="field_ip">IP da TV</string>
+    <string name="field_psk">Chave PSK</string>
+    <string name="field_mac">MAC da TV (para ligar)</string>
+    <string name="field_mac_help">Ex.: AA:BB:CC:DD:EE:FF. Use o MAC da interface que a TV usa na rede (Rede &gt; Status, na TV).</string>
+    <string name="how_to_send">Como enviar os comandos</string>
+    <string name="no_ir">Este celular não tem emissor infravermelho, então o app envia por Wi-Fi.</string>
+    <string name="tv_setup_hint">Na TV: Configurações &gt; Rede &gt; Controle IP, com autenticação \"Normal e Pre-Shared Key\" e a mesma chave acima.</string>
+    <string name="recent_commands">Últimos comandos</string>
+    <string name="log_empty">Aperte uma tecla para ver o retorno da TV.</string>
+    <string name="log_ok">OK · %1$s</string>
+    <string name="log_failed">Falhou · %1$s</string>
+
+    <!-- Transport modes -->
+    <string name="mode_auto">Automático</string>
+    <string name="mode_ir">Infravermelho</string>
+    <string name="mode_wifi">Wi-Fi</string>
+
+    <!-- Key labels / descriptions -->
+    <string name="key_input">Entrada</string>
+    <string name="key_power">Ligar ou desligar</string>
+    <string name="key_options">Opções</string>
+    <string name="key_back">Voltar</string>
+    <string name="key_exit">Sair</string>
+    <string name="key_jump">Jump</string>
+    <string name="key_info">Info</string>
+    <string name="key_up">Cima</string>
+    <string name="key_down">Baixo</string>
+    <string name="key_left">Esquerda</string>
+    <string name="key_right">Direita</string>
+    <string name="key_confirm">Confirmar</string>
+    <string name="key_mute">Mudo</string>
+    <string name="key_vol_down">Diminuir volume</string>
+    <string name="key_vol_up">Aumentar volume</string>
+    <string name="key_ch_down">Diminuir canal</string>
+    <string name="key_ch_up">Aumentar canal</string>
+
+    <!-- Colour keys -->
+    <string name="color_red">Vermelho</string>
+    <string name="color_green">Verde</string>
+    <string name="color_yellow">Amarelo</string>
+    <string name="color_blue">Azul</string>
+
+    <!-- Media keys -->
+    <string name="media_rewind">Retroceder</string>
+    <string name="media_play">Reproduzir</string>
+    <string name="media_pause">Pausar</string>
+    <string name="media_stop">Parar</string>
+    <string name="media_forward">Avançar</string>
+</resources>

@@ -1,80 +1,82 @@
 # Sony Remote (Android)
 
-App Android em Kotlin e Jetpack Compose para controlar uma TV **Sony Bravia**. Funciona sozinho no celular, sem servidor: envia os comandos por Wi-Fi (protocolo IRCC da Sony) ou, se o celular tiver emissor infravermelho, por IR (SIRC).
+A standalone Android app in Kotlin and Jetpack Compose to control a **Sony Bravia** TV. It runs entirely on the phone, with no server: it sends keys over Wi-Fi (Sony's IRCC protocol) or, when the phone has an infrared emitter, over IR (SIRC).
 
-> **English:** a standalone Android remote for Sony Bravia TVs (Kotlin + Jetpack Compose). It sends keys over Wi-Fi (Sony IRCC) or infrared (SIRC) when the phone has an IR blaster, finds the TV on your network automatically and can wake it from standby with Wake-on-LAN. Tested only on a **KDL-42W655A**; other Bravia models with "IP Control" should work but are untested. Contributions for other models are welcome. See the Portuguese sections below for install and setup.
+> This is a fork of [marcio-morais/sony_remote_tv_android](https://github.com/marcio-morais/sony_remote_tv_android) with a **dark theme that follows the system** and an **English UI** (Portuguese kept as a locale). No changes to the TV protocol layer.
 
-O projeto nasceu porque o controle da minha TV quebrou e o app da Sony foi descontinuado. O protótipo web que serviu de referência de layout, com um servidor local em Python, fica em [sony_remote_tv_web](https://github.com/marcio-morais/sony_remote_tv_web).
+The original project was started because the author's TV remote broke and Sony's app was discontinued. The web prototype used as a layout reference, with a local Python server, lives in [sony_remote_tv_web](https://github.com/marcio-morais/sony_remote_tv_web).
 
-## Compatibilidade
+## Compatibility
 
-Funciona com TVs **Sony Bravia** que tenham "Controle IP" nas configurações de rede. Foi testado **apenas na KDL-42W655A**. Outros modelos Bravia devem funcionar, mas não foram testados. TVs de outras marcas (LG, Samsung, TCL...) usam outros protocolos e não funcionam com este app.
+Works with **Sony Bravia** TVs that have "IP Control" in the network settings. It was tested **only on a KDL-42W655A**. Other Bravia models should work but are untested. TVs from other brands (LG, Samsung, TCL, …) use other protocols and do not work with this app.
 
-Este projeto não é afiliado à Sony. "Sony" e "Bravia" são marcas da Sony Group Corporation.
+This project is not affiliated with Sony. "Sony" and "Bravia" are trademarks of Sony Group Corporation.
 
-## Instalar no celular
+## Install on the phone
 
-Cada push na `main` gera um APK pelo GitHub Actions. No celular, abra o link, baixe e instale (o Android vai pedir para permitir a instalação de apps desta fonte):
+Every push to `main` builds an APK through GitHub Actions. On the phone, open the link, download and install it (Android will ask you to allow installing apps from this source):
 
 ```
-https://github.com/marcio-morais/sony_remote_tv_android/releases/latest/download/SonyRemote.apk
+https://github.com/manvatstr/old-BRAVIA-remote_EN/releases/latest/download/SonyRemote.apk
 ```
 
-O APK é assinado com a chave de debug do build, que muda a cada versão. Por isso o Android pode recusar uma atualização por cima; nesse caso, desinstale o app antes de instalar o novo. Em **Configurações (engrenagem) > Verificar atualização** o app compara a sua versão com a última publicada.
+The APK is signed with the build's debug key, which changes with every version. Because of that Android may refuse to update over the top; if so, uninstall the app before installing the new one. Under **Settings (gear) > Check for update** the app compares your version with the latest published one.
 
-## O que o app faz
+> Note: the in-app update check (`UpdateChecker.kt`) still points at the original repository's releases. Repoint its URLs to this fork if you want the check to track your own builds.
 
-Duas abas, que também mudam com um arrasto de dedo: **Controle** (Entrada, Home, SEN, Liga, setas e OK, Mudo, volume, canal, Opções, Voltar, Sair e Jump) e **Números** (0 a 9, teclas coloridas e mídia). Segurar setas, volume ou canal repete o comando.
+## What the app does
 
-A engrenagem abre a conexão: busca automática da TV na rede (SSDP e varredura da faixa local), IP, chave PSK, MAC da TV, o modo de envio (Automático, Infravermelho ou Wi-Fi), a versão do app e o histórico dos últimos comandos. O nome da TV aparece no topo.
+Two tabs, which also switch with a finger swipe: **Remote** (Input, Home, SEN, Power, arrows and OK, Mute, volume, channel, Options, Back, Exit and Jump) and **Numbers** (0–9, colour keys and media). Holding the arrows, volume or channel repeats the command.
 
-No modo Automático o app usa IR quando o celular tem emissor e a tecla tem código SIRC, e Wi-Fi no resto.
+The gear opens the connection screen: automatic discovery of the TV on the network (SSDP and a local-range scan), IP, PSK key, TV MAC, the send mode (Auto, Infrared or Wi-Fi), the app version and the history of the last commands. The TV name appears at the top.
 
-**Ligar e desligar por Wi-Fi.** Na KDL-42W655A o código de alternar liga/desliga é ignorado: a TV só obedece ao código de desligar, e em standby só acorda com Wake-on-LAN. Por isso, por Wi-Fi, o botão Liga consulta o estado da TV, desliga se ela estiver ligada e envia o pacote Wake-on-LAN se estiver em standby. O app também acorda a TV ao ser aberto. Para isso o campo **MAC da TV** precisa estar preenchido (digite o MAC da interface que a TV usa na rede; na TV ele aparece em Configurações > Rede > Status). Outros modelos podem se comportar diferente.
+In Auto mode the app uses IR when the phone has an emitter and the key has a SIRC code, and Wi-Fi for the rest.
 
-## Configurar a TV
+**Power on/off over Wi-Fi.** On the KDL-42W655A the power-toggle code is ignored: the TV obeys only the power-off code, and in standby it only wakes with Wake-on-LAN. So, over Wi-Fi, the Power button checks the TV state, turns it off if it is on, and sends the Wake-on-LAN packet if it is in standby. The app also wakes the TV when opened. For that the **TV MAC** field must be filled in (enter the MAC of the interface the TV uses on the network; on the TV it appears under Settings > Network > Status). Other models may behave differently.
 
-Configurações > Rede > Controle IP, com autenticação "Normal e Pre-Shared Key" e a mesma chave informada no app (padrão `0000`). Os nomes dos menus variam entre gerações. Para o Wake-on-LAN, a TV precisa ter a opção de ligar pela rede ativada, quando o modelo oferecer.
+## Set up the TV
 
-## Estrutura
+Settings > Network > IP Control, with "Normal and Pre-Shared Key" authentication and the same key entered in the app (default `0000`). Menu names vary between generations. For Wake-on-LAN, the TV needs its "turn on over network" option enabled, where the model offers one.
+
+## Structure
 
 ```
 app/src/main/java/app/sonyremote/tv/
-  SonyKey.kt            teclas com código IRCC (Wi-Fi) e SIRC (IR)
-  SonyTvClient.kt       envio IRCC por HTTP (OkHttp)
-  SonyIrRemote.kt       quadro SIRC de 12 bits no emissor IR
-  TvRemote.kt           escolhe IR ou Wi-Fi conforme o modo
-  TvPower.kt            estado de energia, desligar e Wake-on-LAN
-  TvDiscovery.kt        busca da TV (SSDP + varredura /24)
-  UpdateChecker.kt      verificação de nova versão no GitHub
-  WifiNetworkHelper.kt  fixa o tráfego na rede Wi-Fi (mesmo com dados móveis ligados)
-  Settings.kt           IP, nome, PSK, MAC e modo salvos no DataStore
-  ui/                   ViewModel e telas em Compose
-.github/workflows/build.yml   gera o APK a cada push
+  SonyKey.kt            keys with IRCC code (Wi-Fi) and SIRC code (IR)
+  SonyTvClient.kt       IRCC send over HTTP (OkHttp)
+  SonyIrRemote.kt       12-bit SIRC frame on the IR emitter
+  TvRemote.kt           chooses IR or Wi-Fi by mode
+  TvPower.kt            power state, power-off and Wake-on-LAN
+  TvDiscovery.kt        TV discovery (SSDP + /24 scan)
+  UpdateChecker.kt      checks GitHub for a new version
+  WifiNetworkHelper.kt  pins traffic to the Wi-Fi network (even with mobile data on)
+  Settings.kt           IP, name, PSK, MAC and mode saved in DataStore
+  ui/                   ViewModel and Compose screens (Palette.kt: light/dark theme)
+.github/workflows/build.yml   builds the APK on every push
 ```
 
-## Compilar localmente
+## Build locally
 
-Abra a pasta no Android Studio, ou rode `./gradlew assembleDebug` (JDK 17). O APK sai em `app/build/outputs/apk/debug/`.
+Open the folder in Android Studio, or run `./gradlew assembleDebug` (JDK 17). The APK comes out in `app/build/outputs/apk/debug/`.
 
-## Modelos testados
+## Tested models
 
-| Modelo | Teclas | Liga/desliga | Observações |
+| Model | Keys | Power | Notes |
 |---|---|---|---|
-| KDL-42W655A | Wi-Fi (IRCC) ok | desliga por IRCC, liga por Wake-on-LAN | modelo do autor; IR não testado em todas as teclas |
+| KDL-42W655A | Wi-Fi (IRCC) ok | off via IRCC, on via Wake-on-LAN | author's model; IR not tested on all keys |
 
-Testou em outro modelo? Abra uma issue com **"Relatar modelo de TV"** e a linha entra na tabela.
+Tested on another model? Open an issue with **"Report TV model"** and the row goes into the table.
 
-## Contribuir
+## Contributing
 
-Contribuições são bem-vindas, principalmente para outros modelos Bravia: confirmar códigos de teclas, ajustar o comportamento de ligar/desligar e relatar o que funciona no seu modelo. Veja o [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions are welcome, mainly for other Bravia models: confirming key codes, adjusting power-on/off behaviour and reporting what works on your model. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Pendências
+## To do
 
-- Os códigos de SEN, Opções, Sair, Jump, números, cores e mídia ainda precisam ser validados na TV real.
-- Os comandos IR das teclas de navegação foram derivados do código IRCC e não foram testados.
-- O APK usa chave de debug; para publicar na Play Store seria preciso uma chave própria.
+- The SEN, Options, Exit, Jump, number, colour and media codes still need to be validated on the real TV.
+- The IR commands for the navigation keys were derived from the IRCC code and have not been tested.
+- The APK uses a debug key; publishing on the Play Store would need a key of your own.
 
-## Licença
+## License
 
 [MIT](LICENSE)

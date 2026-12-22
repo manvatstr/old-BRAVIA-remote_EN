@@ -92,7 +92,7 @@ class TvPower(
 
     private fun wake(settings: TvSettings, network: Network?): SendResult {
         val mac = parseMac(settings.mac)
-            ?: return SendResult(false, "informe o MAC da TV na engrenagem")
+            ?: return SendResult(false, "enter the TV's MAC in the gear menu")
         sendMagicPacket(mac, settings.ip, network)
         lastAction[settings.ip] = PowerState.ON
         return SendResult(true, "Wake-on-LAN")
