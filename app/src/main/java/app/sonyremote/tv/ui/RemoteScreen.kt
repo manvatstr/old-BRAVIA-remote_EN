@@ -41,6 +41,8 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SettingsRemote
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Dialpad
+import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -74,6 +76,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -159,7 +162,7 @@ fun RemoteApp(viewModel: RemoteViewModel = viewModel()) {
                             .padding(bottom = 16.dp),
                     ) {
                         if (page == 0) {
-                            RemotePage(onKey = viewModel::press)
+                            RemotePage(onKey = viewModel::press, onSendText = viewModel::sendText)
                         } else {
                             NumbersPage(onKey = viewModel::press)
                         }
@@ -238,7 +241,7 @@ private fun StatusLine(text: String, tone: Tone, modifier: Modifier = Modifier) 
 // ---------------------------------------------------------------- pages
 
 @Composable
-private fun RemotePage(onKey: (SonyKey) -> Unit) {
+private fun RemotePage(onKey: (SonyKey) -> Unit, onSendText: (String) -> Unit) {
     val pal = LocalRemotePalette.current
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -279,6 +282,44 @@ private fun RemotePage(onKey: (SonyKey) -> Unit) {
             KeyButton(onPress = { onKey(SonyKey.BACK) }, modifier = Modifier.weight(1f), label = stringResource(R.string.key_back))
             KeyButton(onPress = { onKey(SonyKey.EXIT) }, modifier = Modifier.weight(1f), label = stringResource(R.string.key_exit))
             KeyButton(onPress = { onKey(SonyKey.JUMP) }, modifier = Modifier.weight(1f), label = stringResource(R.string.key_jump))
+        }
+
+        TextInputBar(onSend = onSendText)
+    }
+}
+
+/**
+ * A text bar that types into the focused text field on the TV: paste from the phone
+ * clipboard or type, then send via Scalar setTextForm.
+ */
+@Composable
+private fun TextInputBar(onSend: (String) -> Unit) {
+    val pal = LocalRemotePalette.current
+    val clipboard = LocalClipboardManager.current
+    var text by remember { mutableStateOf("") }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            modifier = Modifier.weight(1f),
+            label = { Text(stringResource(R.string.hint_text_field)) },
+            singleLine = true,
+        )
+        IconButton(onClick = { clipboard.getText()?.let { text = it.text } }) {
+            Icon(Icons.Filled.ContentPaste, contentDescription = stringResource(R.string.cd_paste), tint = pal.ink)
+        }
+        IconButton(
+            onClick = {
+                if (text.isNotBlank()) {
+                    onSend(text)
+                    text = ""
+                }
+            },
+        ) {
+            Icon(Icons.Filled.Send, contentDescription = stringResource(R.string.cd_send_text), tint = pal.accent)
         }
     }
 }

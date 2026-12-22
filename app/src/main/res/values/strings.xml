@@ -88,4 +88,11 @@
     <string name="media_pause">Pause</string>
     <string name="media_stop">Stop</string>
     <string name="media_forward">Fast forward</string>
+
+    <!-- Text input to TV -->
+    <string name="hint_text_field">Type or paste text</string>
+    <string name="cd_paste">Paste from clipboard</string>
+    <string name="cd_send_text">Send text to TV</string>
+    <string name="status_text_sent">Text sent</string>
+    <string name="status_text_failed">Couldn\'t send text — open a text field on the TV first.</string>
 </resources>

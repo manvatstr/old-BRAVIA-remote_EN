@@ -40,10 +40,21 @@ class TvRemote(
             Route.WIFI -> if (key == SonyKey.POWER) power.toggle(settings) else sendWifi(key, settings)
         }
 
+    /** Types text into the focused text field on the TV (Scalar setTextForm), always over Wi-Fi. */
+    suspend fun sendText(text: String, settings: TvSettings): SendResult {
+        val network = WifiNetworkHelper(context).wifiNetwork()
+        val client = if (network != null) {
+            http.newBuilder().socketFactory(network.socketFactory).build()
+        } else {
+            http
+        }
+        return SonyTvClient(client, settings.ip, settings.psk).sendText(text)
+    }
+
     private suspend fun sendIr(key: SonyKey): SendResult = withContext(Dispatchers.Default) {
         val command = key.sircCommand
-            ?: return@withContext SendResult(false, "sem código IR para esta tecla")
-        if (!ir.isAvailable) return@withContext SendResult(false, "celular sem emissor IR")
+            ?: return@withContext SendResult(false, "no IR code for this key")
+        if (!ir.isAvailable) return@withContext SendResult(false, "phone has no IR emitter")
         ir.send(command)
         SendResult(true, "IR")
     }

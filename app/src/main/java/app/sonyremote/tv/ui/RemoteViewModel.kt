@@ -130,6 +130,35 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /** Types text into the text field focused on the TV (Scalar setTextForm). */
+    fun sendText(text: String) {
+        val value = text.trim()
+        if (value.isEmpty()) return
+        val settings = _state.value.settings
+        if (settings.ip.isBlank()) {
+            _state.update {
+                it.copy(status = str(R.string.status_set_ip), tone = Tone.WARN, showSettings = true)
+            }
+            return
+        }
+        viewModelScope.launch {
+            val result = remote.sendText(value, settings)
+            val entry = LogEntry(clock.format(Date()), "TEXT", result.ok, result.detail)
+            _state.update { current ->
+                val (status, tone) = if (result.ok) {
+                    str(R.string.status_text_sent) to Tone.OK
+                } else {
+                    str(R.string.status_text_failed) to Tone.ERROR
+                }
+                current.copy(
+                    log = (listOf(entry) + current.log).take(LOG_LIMIT),
+                    status = status,
+                    tone = tone,
+                )
+            }
+        }
+    }
+
     fun discover() {
         if (_state.value.discovering) return
         viewModelScope.launch {

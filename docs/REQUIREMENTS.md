@@ -37,3 +37,27 @@ the TV protocol layer.
 
 - Dark palette values are a first pass; may need tuning once seen on the device
   (especially `bad`/`warning`/`good` status dots on the dark surface).
+
+## Feature: send text to TV (added)
+
+### Intent
+A text bar on the Remote page to paste from the phone clipboard or type, and send the
+text to the TV's currently focused text field (e.g. a search box).
+
+### Mechanism
+Scalar Web API `POST /sony/appControl` method `setTextForm`, authenticated with the
+existing PSK (`X-Auth-PSK`). Sends plaintext (no RSA/AES encryption). Version-agnostic:
+tries v1.0 (`params: ["text"]`) first, then v1.1 (`params: [{"encKey":"","text":"text"}]`)
+so it works across firmware generations. Verified by curl probe on the KDL-50W815B.
+
+### Acceptance criteria
+- Pasting/typing text and tapping send inserts it into a text field that is focused on
+  the TV; the status line shows "Text sent".
+- When no text field is focused on the TV, the TV returns an error and the status line
+  shows "Couldn't send text — open a text field on the TV first."
+- No encryption required; works with the PSK already configured.
+
+### Known limitation
+- `setTextForm` only writes into a text field that is already focused on the TV; it is
+  not free "type anywhere". The app does not pre-check `getApplicationStatusList`; it
+  sends directly and reports the TV's error if no field is focused.
