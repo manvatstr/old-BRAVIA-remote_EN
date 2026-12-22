@@ -61,3 +61,33 @@ so it works across firmware generations. Verified by curl probe on the KDL-50W81
 - `setTextForm` only writes into a text field that is already focused on the TV; it is
   not free "type anywhere". The app does not pre-check `getApplicationStatusList`; it
   sends directly and reports the TV's error if no field is focused.
+
+## Feature: touchpad + responsive height (added)
+
+### Intent
+A touchpad mode for easier on-screen navigation, and a layout that fills the phone
+height instead of the top third.
+
+### Touchpad
+The Sony touchpad remote (RMF-TX100) is Bluetooth LE, not IR and not the IP protocol,
+and the Scalar/IRCC API has no pointer-movement method. So a free cursor is not possible
+over Wi-Fi. The touchpad surface maps gestures to the existing focus navigation:
+swipe (dominant axis) -> D-pad arrow, tap -> OK (Confirm), long press -> Back. A segmented
+toggle on the Remote page switches between the arrow D-pad and the touchpad.
+
+### Responsive height
+The Remote page is no longer vertically scrolled; the navigation area (D-pad / touchpad)
+takes the remaining height via weight, so the remote fills a tall screen. The Numbers page
+stays scrollable (it is denser).
+
+### Acceptance criteria
+- On the Remote page, switching to Touchpad shows a large surface that fills the free
+  vertical space; swipes move the TV focus, tap confirms, long press goes back.
+- The D-pad mode is unchanged in behaviour.
+- On a tall phone the remote uses the full height, not ~1/3.
+
+### Known limitation / risk
+- Very short screens: because the Remote page is weight-based and not scrolled, extreme
+  cases could clip; acceptable on normal/tall phones (CI build + on-device check).
+- Material 3 Expressive restyle is intentionally NOT in this change; it comes as a
+  separate pass because it needs a Compose dependency bump.

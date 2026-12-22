@@ -88,6 +88,11 @@
     <string name="media_stop">Parar</string>
     <string name="media_forward">Avançar</string>
 
+    <!-- Navigation / touchpad -->
+    <string name="nav_dpad">D-pad</string>
+    <string name="nav_touchpad">Touchpad</string>
+    <string name="touchpad_hint">Deslize para mover · toque OK · segure Voltar</string>
+
     <!-- Text input to TV -->
     <string name="hint_text_field">Digite ou cole texto</string>
     <string name="cd_paste">Colar da área de transferência</string>

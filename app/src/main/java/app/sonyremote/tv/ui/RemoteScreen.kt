@@ -5,6 +5,7 @@ package app.sonyremote.tv.ui
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,16 +68,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -103,6 +107,8 @@ import app.sonyremote.tv.TransportMode
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.max
 
 private const val REPEAT_DELAY_MS = 450L
 private const val REPEAT_INTERVAL_MS = 160L
@@ -148,22 +154,32 @@ fun RemoteApp(viewModel: RemoteViewModel = viewModel()) {
                     .fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
             ) { page ->
+                val scroll = rememberScrollState()
+                val scrollable = page != 0
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState()),
+                        .then(if (scrollable) Modifier.verticalScroll(scroll) else Modifier),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .widthIn(max = 420.dp)
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                            .padding(bottom = 16.dp),
-                    ) {
-                        if (page == 0) {
-                            RemotePage(onKey = viewModel::press, onSendText = viewModel::sendText)
-                        } else {
+                    if (page == 0) {
+                        RemotePage(
+                            onKey = viewModel::press,
+                            onSendText = viewModel::sendText,
+                            modifier = Modifier
+                                .widthIn(max = 420.dp)
+                                .fillMaxSize()
+                                .padding(horizontal = 20.dp)
+                                .padding(vertical = 12.dp),
+                        )
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .widthIn(max = 420.dp)
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp)
+                                .padding(bottom = 16.dp),
+                        ) {
                             NumbersPage(onKey = viewModel::press)
                         }
                     }
@@ -241,9 +257,14 @@ private fun StatusLine(text: String, tone: Tone, modifier: Modifier = Modifier) 
 // ---------------------------------------------------------------- pages
 
 @Composable
-private fun RemotePage(onKey: (SonyKey) -> Unit, onSendText: (String) -> Unit) {
+private fun RemotePage(
+    onKey: (SonyKey) -> Unit,
+    onSendText: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val pal = LocalRemotePalette.current
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    var touchpadMode by rememberSaveable { mutableStateOf(false) }
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             KeyButton(
                 onPress = { onKey(SonyKey.INPUT) },
@@ -274,7 +295,23 @@ private fun RemotePage(onKey: (SonyKey) -> Unit, onSendText: (String) -> Unit) {
             )
         }
 
-        DPad(onKey)
+        NavModeToggle(touchpad = touchpadMode, onChange = { touchpadMode = it })
+
+        // The navigation area grows to fill the free height so the remote is not squeezed
+        // into the top third of tall screens
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (touchpadMode) {
+                Touchpad(onKey = onKey, modifier = Modifier.fillMaxSize())
+            } else {
+                DPad(onKey)
+            }
+        }
+
         AudioRow(onKey)
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -285,6 +322,90 @@ private fun RemotePage(onKey: (SonyKey) -> Unit, onSendText: (String) -> Unit) {
         }
 
         TextInputBar(onSend = onSendText)
+    }
+}
+
+@Composable
+private fun NavModeToggle(touchpad: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FilterChip(
+            selected = !touchpad,
+            onClick = { onChange(false) },
+            label = { Text(stringResource(R.string.nav_dpad)) },
+        )
+        FilterChip(
+            selected = touchpad,
+            onClick = { onChange(true) },
+            label = { Text(stringResource(R.string.nav_touchpad)) },
+        )
+    }
+}
+
+/**
+ * A trackpad surface. A swipe moves the focus (mapped to a D-pad arrow by the dominant
+ * axis), a tap confirms (OK), a long press goes back. The TV has no network pointer API,
+ * so this drives the same focus navigation the arrows do.
+ */
+@Composable
+private fun Touchpad(onKey: (SonyKey) -> Unit, modifier: Modifier = Modifier) {
+    val pal = LocalRemotePalette.current
+    val view = LocalView.current
+    val threshold = with(LocalDensity.current) { 36.dp.toPx() }
+    var acc by remember { mutableStateOf(Offset.Zero) }
+
+    fun haptic() = view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(24.dp))
+            .background(pal.ring)
+            .border(1.dp, pal.line, RoundedCornerShape(24.dp))
+            .pointerInput(Unit) {
+                detectDragGestures(
+                    onDragStart = { acc = Offset.Zero },
+                    onDrag = { change, delta ->
+                        acc += delta
+                        change.consume()
+                    },
+                    onDragEnd = {
+                        val dx = acc.x
+                        val dy = acc.y
+                        if (max(abs(dx), abs(dy)) >= threshold) {
+                            val key = if (abs(dx) > abs(dy)) {
+                                if (dx > 0) SonyKey.RIGHT else SonyKey.LEFT
+                            } else {
+                                if (dy > 0) SonyKey.DOWN else SonyKey.UP
+                            }
+                            haptic()
+                            onKey(key)
+                        }
+                    },
+                )
+            }
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onTap = {
+                        haptic()
+                        onKey(SonyKey.CONFIRM)
+                    },
+                    onLongPress = {
+                        haptic()
+                        onKey(SonyKey.BACK)
+                    },
+                )
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.touchpad_hint),
+            color = pal.muted,
+            fontSize = 12.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
     }
 }
 

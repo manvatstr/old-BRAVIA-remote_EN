@@ -89,6 +89,11 @@
     <string name="media_stop">Stop</string>
     <string name="media_forward">Fast forward</string>
 
+    <!-- Navigation / touchpad -->
+    <string name="nav_dpad">D-pad</string>
+    <string name="nav_touchpad">Touchpad</string>
+    <string name="touchpad_hint">Swipe to move · tap OK · hold Back</string>
+
     <!-- Text input to TV -->
     <string name="hint_text_field">Type or paste text</string>
     <string name="cd_paste">Paste from clipboard</string>
