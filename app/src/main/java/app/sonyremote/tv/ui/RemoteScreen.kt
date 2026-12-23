@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
@@ -55,6 +56,9 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -327,22 +331,28 @@ private fun RemotePage(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun NavModeToggle(touchpad: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
+    // Material 3 Expressive connected toggle group: the buttons morph/squish on press
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
-        FilterChip(
-            selected = !touchpad,
-            onClick = { onChange(false) },
-            label = { Text(stringResource(R.string.nav_dpad)) },
-        )
-        FilterChip(
-            selected = touchpad,
-            onClick = { onChange(true) },
-            label = { Text(stringResource(R.string.nav_touchpad)) },
-        )
+        ToggleButton(
+            checked = !touchpad,
+            onCheckedChange = { onChange(false) },
+            shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
+        ) {
+            Text(stringResource(R.string.nav_dpad))
+        }
+        ToggleButton(
+            checked = touchpad,
+            onCheckedChange = { onChange(true) },
+            shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+        ) {
+            Text(stringResource(R.string.nav_touchpad))
+        }
     }
 }
 

@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
@@ -27,8 +28,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             val dark = isSystemInDarkTheme()
             val palette = if (dark) DarkRemotePalette else LightRemotePalette
-            // Material 3 Expressive: components pick up expressive shapes and motion defaults
-            MaterialExpressiveTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+            // Material 3 Expressive: springy motion + components pick up expressive defaults
+            MaterialExpressiveTheme(
+                colorScheme = if (dark) darkColorScheme() else lightColorScheme(),
+                motionScheme = MotionScheme.expressive(),
+            ) {
                 CompositionLocalProvider(LocalRemotePalette provides palette) {
                     RemoteApp()
                 }
