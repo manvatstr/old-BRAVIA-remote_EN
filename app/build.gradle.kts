@@ -29,13 +29,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         compose = true
     }
+}
+
+// AGP 9 built-in Kotlin: the old android { kotlinOptions } DSL is gone; set the JVM target here
+kotlin {
+    jvmToolchain(17)
 }
 
 dependencies {
