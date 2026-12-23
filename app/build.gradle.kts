@@ -1,6 +1,6 @@
 plugins {
+    // AGP 9+ has built-in Kotlin support, so the kotlin.android plugin is no longer applied
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
 
